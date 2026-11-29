@@ -73,8 +73,8 @@ export const EnergyReading = z.object({
 
 export const EnergyReadingFields = z.object({
   date: EnergyReadingMonth.refine(
-    (date) => date <= new Date().toISOString().slice(0, 7),
-    "Readings cannot be in the future"
+    (date) => date < new Date().toISOString().slice(0, 7),
+    "Readings must be for a previous month."
   ),
   usage: z.number().nonnegative("Usage must be zero or greater"),
   cost: z.number().nonnegative("Cost must be zero or greater"),
