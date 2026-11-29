@@ -78,17 +78,15 @@ and backend `FRONTEND_ORIGIN` together. The origin must include scheme, host,
 and port, without a trailing slash.
 
 Use the normal backend profile for authentication checks. The `local-test`
-profile bypasses authentication and cannot verify this integration. The service
-bundle currently combines WorkOS auth with mock portfolio services: changing the
-API URL does not switch portfolio data to the backend. Select implementations in
-`src/hooks/use-services.ts`; `useTestServices()` supplies a fully mocked bundle.
-There is no runtime mock/real environment switch.
+profile bypasses authentication and cannot verify this integration. The production service bundle uses WorkOS authentication and backend portfolio
+API implementations selected in `src/hooks/use-services.ts`. The test provider
+explicitly supplies in-memory test services; there is no runtime mock/real switch.
+Generated report history is held in memory for the current service instance.
 
 ### Authentication smoke check
 
-With both apps running, sign in through the frontend. Because portfolio services
-are still mocked, use this temporary browser DevTools check on the frontend page
-to exercise the shared API client without adding a production diagnostic route:
+With both apps running, sign in through the frontend. Use this temporary browser DevTools check on the frontend page to exercise the
+shared API client without adding a production diagnostic route:
 
 ```js
 const { api } = await import('/src/lib/api-client.ts')
@@ -124,8 +122,8 @@ produce no toast.
 - **404:** check that the API base URL includes `/api` exactly once.
 - **Profile lookup fails:** configure the backend-only `WORKOS_API_KEY`; verify
   basic authentication separately with `/api/auth/me`.
-- **Portfolio still shows sample data:** expected until each portfolio service
-  is explicitly replaced in the service bundle.
+- **Portfolio data fails to load:** confirm the backend, database, authentication,
+  and API URL are configured and inspect the failing request in the Network panel.
 
 ## Technologies and libraries
 
@@ -143,98 +141,12 @@ produce no toast.
 
 See [package.json](package.json) for the full dependency list and scripts.
 
-## Architecture
+## Documentation
 
-```text
-src/
-├── main.tsx       # Browser entry point and theme provider
-├── app/           # App providers, router, and route pages
-├── features/      # Domain code: auth and portfolio
-├── components/    # Shared UI, layouts, and navigation (ui/ holds primitives)
-├── config/        # Environment settings and route path constants
-├── context/       # Shared service wiring through React context
-├── models/        # Shared Zod schemas and types
-├── hooks/         # Shared React hooks
-└── lib/           # Third-party integration helpers and configuration
-```
-
-[App providers](src/app/provider.tsx) set up WorkOS, TanStack Query, services,
-authentication loading, and error handling. The [router](src/app/router.tsx)
-defines public pages and protected `/app` pages.
-
-Within a feature, `models/` defines data, `services/` defines service contracts,
-`infrastructure/` implements external integrations, and `testing/` holds test doubles.
-Feature-specific hooks, components, contexts, and utilities stay with that feature.
-
-### Strict feature boundaries
-
-**A feature must not import files from another feature folder, including types.**
-Each feature owns its domain and may depend on its own code and shared modules.
-This keeps domains separate and prevents features from becoming coupled as the app grows.
-
-When multiple features need the same domain-neutral code, place it in a shared
-folder such as `src/models/`, `src/components/`, or `src/hooks/`. Coordinate features
-through routes and app-level composition instead of importing one feature into another.
-Do not use shared re-exports to bypass this boundary.
-
-## How services work
-
-Services define what the application needs to do through TypeScript interfaces.
-These contracts belong to the application layer and live in each feature's
-`services/` folder. They describe operations, inputs, and return values using
-application models. Implementations handle the API, SDK, or storage details.
-
-The application depends on the contract, so an implementation can be replaced
-without changing the hooks or pages that use it:
-
-```text
-Pages / hooks → service interface → selected implementation
-                                   ├── External API or SDK
-                                   └── In-memory test double
-```
-
-[ServicesProvider](src/context/services.context.tsx) supplies the bundle returned by
-`useServices()` through React context. That hook selects WorkOS authentication and
-the current mock portfolio implementations. `useTestServices()` constructs a fully
-mock bundle without requiring WorkOS. Both hooks share internal portfolio setup,
-including the in-memory store and service dependencies. Feature hooks read services
-from context and call their interface methods.
-
-To add or swap a service:
-
-1. Define its interface in `features/<feature>/services/`, including inputs and return types.
-2. Implement that contract in `infrastructure/` for a live integration or `testing/`
-   for a test double. Both must follow the same behavior as well as the same types.
-3. Register the interface in the `Services` type and wire its implementations into
-   the service bundle hooks. Hooks and pages continue using the same contract.
-
-This pattern supports new integrations and lets tests use predictable in-memory
-data. Swapping an implementation is a wiring change in the bundle hooks; any supporting
-SDK setup belongs in the app providers.
-
-### Validating service boundaries with Zod
-
-Zod schemas define our internal domain data and provide runtime validation.
-We derive TypeScript types from those schemas with `z.infer<typeof Schema>`, so
-the types used by service interfaces stay aligned with the validation rules.
-Domain schemas live in `models/`; operation-specific input schemas live alongside
-their service contracts.
-
-At a service boundary, validate inputs against their schemas. Map external data
-into the application's domain shape, then validate it before returning it to callers:
-
-```text
-External data → implementation maps fields → domain schema validates → app uses typed data
-```
-
-Use `.parse()` to return validated data or throw on invalid data, or `.safeParse()`
-when the implementation needs to handle a validation failure explicitly. TypeScript
-interfaces alone do not validate data at runtime; implementations must call the schemas.
-
-Apply the same contracts and validation rules to live services and test doubles.
-This keeps frontend data consistent as we test or migrate between technologies and
-infrastructure: implementations adapt to the provider, while hooks and pages keep
-working with the same internal domain types.
+- [Architecture and standards](docs/architecture.md) — structure, boundaries, conventions, and adding features.
+- [Data fetching](docs/data-fetching.md) — query and mutation flows, caching, authentication, and errors.
+- [Services and APIs](docs/services-and-apis.md) — contracts, production implementations, endpoints, and integration details.
+- [Features and contributor verification](docs/features-and-testing.md) — auth, portfolio, test doubles, and checks.
 
 ## Working on the frontend
 
@@ -262,21 +174,6 @@ separately from issues introduced by your change.
 
 The `pnpm typecheck` script uses `tsc --noEmit` at the solution-level config and does not replace the
 project checks performed by `pnpm build`.
-
-### Mock property sharing
-
-The app uses WorkOS sign-in with in-memory portfolio services. Starter properties
-belong to the signed-in user. Sharing grants view/edit access; only the owner can
-add or remove shared users. The owner cannot be removed or added as a shared user.
-
-Registered mock recipients are `maya@example.com`, `alex@example.com`, and
-`sam@example.com`. Lake Eola Offices starts shared with Maya; other starter
-properties have no assignments. Names, emails, and assignment dates are mock data.
-Sharing matches emails case-insensitively and never sends invitations.
-
-Mock changes survive navigation but reset on refresh or account change. Separate
-browsers do not synchronize. A new query client and portfolio store
-are mounted for each authenticated identity, keeping account caches separate.
 
 ### Table actions
 
