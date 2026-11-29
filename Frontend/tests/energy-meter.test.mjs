@@ -681,11 +681,21 @@ test("propagates list HTTP errors unchanged", async () => {
 test("monthly input validates writes separately from responses", () => {
   const fields = { ...input, date: "2025-01", usage: 0, cost: 0 }
   assert.equal(CreateEnergyReadingInput.safeParse(fields).success, true)
+  const now = new Date()
+  const currentMonth = now.toISOString().slice(0, 7)
+  const previousMonth = new Date(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 1, 1)
+  ).toISOString().slice(0, 7)
   assert.equal(
-    CreateEnergyReadingInput.safeParse({
-      ...fields,
-      date: new Date().toISOString().slice(0, 7),
-    }).success,
+    CreateEnergyReadingInput.safeParse({ ...fields, date: previousMonth }).success,
+    true
+  )
+  assert.equal(
+    CreateEnergyReadingInput.safeParse({ ...fields, date: currentMonth }).success,
+    false
+  )
+  assert.equal(
+    EnergyReading.safeParse({ ...reading, date: currentMonth }).success,
     true
   )
   for (const date of ["2025-00", "2025-13", "2025-1", "2025-01-01", "9999-01"])
@@ -698,6 +708,14 @@ test("monthly input validates writes separately from responses", () => {
       CreateEnergyReadingInput.safeParse({ ...fields, ...patch }).success,
       false
     )
+})
+
+test("reading month validation handles the new year boundary", (t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: new Date("2026-01-01T00:00:00Z") })
+  const fields = { ...input, usage: 0, cost: 0 }
+  assert.equal(CreateEnergyReadingInput.safeParse({ ...fields, date: "2025-12" }).success, true)
+  assert.equal(CreateEnergyReadingInput.safeParse({ ...fields, date: "2026-01" }).success, false)
+  assert.equal(CreateEnergyReadingInput.safeParse({ ...fields, date: "2026-02" }).success, false)
 })
 
 test("sorts and formats months without changing the readings array", () => {

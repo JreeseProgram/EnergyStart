@@ -67,7 +67,7 @@ export function EnergyReadingForm({
   return (
     <form onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-4">
       <p className="text-sm text-muted-foreground">
-        Enter usage for this month. Each month can have one reading.
+        Enter usage for a completed month. Each month can have one reading.
       </p>
 
       <FieldSet disabled={!meter.inUse || mutation.isPending}>
