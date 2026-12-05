@@ -3,6 +3,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Groups the data shapes sent to the frontend.
+ */
 public class FrontendLinkingDTO {
 
     public record EnergyReport(

@@ -19,6 +19,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Builds property data for frontend views.
+ */
 @Service
 public class AltPropertyService {
     private final EnergyMeterRepo energyMeterRepo;

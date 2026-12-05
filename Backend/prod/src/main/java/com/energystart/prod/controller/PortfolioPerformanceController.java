@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Provides the input data used for portfolio performance.
+ */
 @RestController
 @RequestMapping("/api/portfolioPerformance")
 public class PortfolioPerformanceController {
@@ -19,6 +22,9 @@ public class PortfolioPerformanceController {
         this.portfolioPerformanceService = portfolioPerformanceService;
     }
 
+    /**
+     * Returns the signed-in user's property IDs for portfolio performance.
+     */
     @GetMapping("/input")
     private ResponseEntity<FrontendLinkingDTO.PortfolioPerformanceInput> getPortfolioPerformance(
             @AuthenticationPrincipal Jwt jwt

@@ -15,6 +15,9 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Collects the property IDs needed for portfolio performance.
+ */
 @Service
 public class PortfolioPerformanceService {
     private final EnergyMeterRepo energyMeterRepo;
@@ -33,6 +36,9 @@ public class PortfolioPerformanceService {
         this.workOsUserService = workOsUserService;
     }
 
+    /**
+     * Returns accessible property IDs and the current time for portfolio performance.
+     */
     public FrontendLinkingDTO.PortfolioPerformanceInput getPortfolioPerformanceInput(String userID) {
         requireUser(userID);
 

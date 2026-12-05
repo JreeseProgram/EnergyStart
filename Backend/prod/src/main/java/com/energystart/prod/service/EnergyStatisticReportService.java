@@ -20,6 +20,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Calculates energy statistics for a property and date range.
+ */
 @Service
 public class EnergyStatisticReportService {
 

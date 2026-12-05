@@ -6,6 +6,9 @@ import com.energystart.prod.energy.EnergyMeter.TYPE_OF_MEASURE;
 
 import java.util.List;
 
+/**
+ * Carries meter details and readings between the frontend and backend.
+ */
 public record EnergyMeterDTO(
 
         String meterId,

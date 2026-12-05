@@ -17,6 +17,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Converts energy meters and their readings to and from frontend data.
+ */
 @Component
 public class EnergyMeterMapper {
 
@@ -49,6 +52,9 @@ public class EnergyMeterMapper {
     }
 
     // Convert backend MongoDB model into frontend DTO
+    /**
+     * Converts a meter and its saved readings into frontend data.
+     */
     public EnergyMeterDTO toEnergyMeterDTO(EnergyMeter meter) {
 
         if (meter == null) {
@@ -82,6 +88,9 @@ public class EnergyMeterMapper {
     }
 
     // Convert backend MongoDB model into frontend DTO
+    /**
+     * Converts meters and readings within a date range into frontend data.
+     */
     public List<EnergyMeterDTO> toEnergyMeterDatedDTO(
             String propertyId,
             YearMonth startDate,

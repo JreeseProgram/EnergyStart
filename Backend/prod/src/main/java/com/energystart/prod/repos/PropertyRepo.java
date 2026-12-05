@@ -7,6 +7,9 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Stores properties and looks up user access in MongoDB.
+ */
 public interface PropertyRepo extends MongoRepository<Property, String> {
 
     // Added to support retrieving only properties accessible to the logged-in user.

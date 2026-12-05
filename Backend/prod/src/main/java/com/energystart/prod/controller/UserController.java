@@ -7,6 +7,9 @@ import org.springframework.http.ResponseEntity;
 
 import java.util.List;
 
+/**
+ * Handles requests to create, read, update, and delete users.
+ */
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
