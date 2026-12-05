@@ -6,6 +6,9 @@ import org.springframework.data.mongodb.repository.Query;
 
 import java.util.List;
 
+/**
+ * Stores energy meter readings in MongoDB.
+ */
 public interface EnergyMeterReadingRepo extends MongoRepository<EnergyMeterReading, String> {
     List<EnergyMeterReading> findAllByAssociatedMeterID(String associatedMeterID);
 

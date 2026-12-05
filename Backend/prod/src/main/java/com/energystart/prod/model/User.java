@@ -19,6 +19,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 
 
+/**
+ * Stores a user record in MongoDB.
+ */
 @Document(collection = "users")
 public class User {
     @Id

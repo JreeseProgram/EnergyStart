@@ -14,6 +14,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
+/**
+ * Looks up users through the WorkOS API.
+ */
 @Service
 public class WorkOsUserService {
 
@@ -24,6 +27,11 @@ public class WorkOsUserService {
     @JsonIgnoreProperties(ignoreUnknown = true)
     public record UserListResponse(List<WorkOsUserResponse> data) {
     }
+    /**
+     * Sets up the WorkOS client using the configured API key.
+     *
+     * @param apiKey the WorkOS API key
+     */
 
     public WorkOsUserService(
             @Value("${WORKOS_API_KEY:}") String apiKey) {
@@ -40,6 +48,12 @@ public class WorkOsUserService {
                 .requestFactory(factory)
                 .build();
     }
+    /**
+     * Finds a WorkOS user by ID and checks the returned user data.
+     *
+     * @param userId the WorkOS user ID
+     * @return the matching user
+     */
 
     public WorkOsUserResponse getUserById(String userId) {
         if (userId == null || !userId.matches("user_[A-Za-z0-9]+")) {
@@ -71,6 +85,12 @@ public class WorkOsUserService {
             throw connectionError();
         }
     }
+    /**
+     * Finds a WorkOS user by email and checks that exactly one user matches.
+     *
+     * @param email the email address to search for
+     * @return the matching user
+     */
 
     public WorkOsUserResponse getUserByEmail(String email) {
         if (email == null || email.isBlank()) {

@@ -10,10 +10,16 @@ import org.springframework.security.config.annotation.web.configurers.AbstractHt
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.web.SecurityFilterChain;
 
+/**
+ * Allows local API testing without a login token.
+ */
 @Configuration
 @Profile("local-test")
 public class LocalTestSecurityConfig {
 
+    /**
+     * Permits requests in the local-test profile using a temporary user identity.
+     */
     @Bean
     public SecurityFilterChain localTestSecurityFilterChain(
             HttpSecurity http) throws Exception {

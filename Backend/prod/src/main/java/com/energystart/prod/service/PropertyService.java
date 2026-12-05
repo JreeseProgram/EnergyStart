@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.ArrayList;
 
+/**
+ * Manages properties and access for signed-in users.
+ */
 @Service
 public class PropertyService {
 
@@ -46,6 +49,9 @@ public class PropertyService {
     }
 
 
+    /**
+     * Creates a property and grants its creator access.
+     */
     public Property addProperty(Property request, String userId) {
         requireUser(userId);
 
@@ -66,6 +72,9 @@ public class PropertyService {
         return copy(propertyRepo.save(property));
     }
 
+    /**
+     * Returns copies of properties accessible to a user.
+     */
     public List<Property> getAllProperties(String userId) {
         requireUser(userId);
 
@@ -77,10 +86,16 @@ public class PropertyService {
                 .toList();
     }
 
+    /**
+     * Returns a copy of a property after checking user access.
+     */
     public Property getPropertyById(String id, String userId) {
         return copy(requireAccess(id, userId));
     }
 
+    /**
+     * Updates property details without changing its ID or permissions.
+     */
     public Property updateProperty(
             String id, Property request, String userId) {
 
@@ -99,6 +114,9 @@ public class PropertyService {
         return copy(propertyRepo.save(existing));
     }
 
+    /**
+     * Deletes a property and its associated reports, meters, and readings.
+     */
     public Property deleteProperty(String id, String userId) {
         Property existing = requireAccess(id, userId);
 
@@ -118,6 +136,9 @@ public class PropertyService {
     }
 
 
+    /**
+     * Looks up the WorkOS users assigned to a property.
+     */
     public List<PropertyUserResponse> getPropertyUsers(
             String propertyId,
             String requestingUserId) {
@@ -147,6 +168,9 @@ public class PropertyService {
 
 
 
+    /**
+     * Adds a WorkOS user to a property by email.
+     */
     public PropertyUserResponse shareProperty(
             String propertyId,
             String email,

@@ -15,6 +15,9 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Handles properties and user access to them.
+ */
 @RestController
 @RequestMapping("/api/properties")
 public class PropertyController {
@@ -25,6 +28,9 @@ public class PropertyController {
         this.propertyService = propertyService;
     }
 
+    /**
+     * Creates a property and grants the signed-in user access.
+     */
     @PostMapping
     public Property createProperty(
             @RequestBody Property property,
@@ -33,6 +39,9 @@ public class PropertyController {
     }
 
 
+    /**
+     * Grants another WorkOS user access to a property.
+     */
     @PostMapping("/{id}/users")
     public ResponseEntity<PropertyUserResponse> shareProperty(
             @PathVariable String id,
@@ -53,6 +62,9 @@ public class PropertyController {
 
 
     // DELETE - Remove a user's access to a property
+    /**
+     * Removes a user's access to a property.
+     */
     @DeleteMapping("/{id}/users/{userId}")
     public ResponseEntity<Void> removePropertyUser(
             @PathVariable String id,
@@ -71,12 +83,18 @@ public class PropertyController {
 
 
 
+    /**
+     * Returns properties accessible to the signed-in user.
+     */
     @GetMapping
     public List<Property> getAllProperties(
             @AuthenticationPrincipal Jwt jwt) {
         return propertyService.getAllProperties(requireUserId(jwt));
     }
 
+    /**
+     * Returns a property after checking the signed-in user's access.
+     */
     @GetMapping("/{id}")
     public Property getPropertyById(
             @PathVariable String id,
@@ -85,6 +103,9 @@ public class PropertyController {
     }
 
 
+    /**
+     * Lists the users who can access a property.
+     */
     @GetMapping("/{id}/users")
     public List<PropertyUserResponse> getPropertyUsers(
             @PathVariable String id,
@@ -98,6 +119,9 @@ public class PropertyController {
 
 
 
+    /**
+     * Updates a property without replacing its ID or user permissions.
+     */
     @PutMapping("/{id}")
     public Property updateProperty(
             @PathVariable String id,
@@ -111,6 +135,9 @@ public class PropertyController {
         );
     }
 
+    /**
+     * Deletes a property and its associated energy data.
+     */
     @DeleteMapping("/{id}")
     public Property deleteProperty(
             @PathVariable String id,

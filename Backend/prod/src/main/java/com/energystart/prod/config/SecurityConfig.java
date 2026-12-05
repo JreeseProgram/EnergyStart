@@ -20,10 +20,20 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenAuthen
 import org.springframework.security.web.SecurityFilterChain;
 
 import static org.springframework.security.config.Customizer.withDefaults;
+/**
+ * Sets up backend security when the local-test profile is not active.
+ */
 
 @Profile("!local-test")
 @Configuration
 public class SecurityConfig {
+    /**
+     * Configures authentication for backend API requests.
+     *
+     * @param http the HTTP security configuration
+     * @return the security filter chain
+     * @throws Exception if the configuration fails
+     */
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
@@ -57,7 +67,14 @@ public class SecurityConfig {
 
         return http.build();
     }
-
+    /**
+     * Creates a decoder that checks WorkOS login tokens.
+     *
+     * @param clientId the WorkOS client ID
+     * @param issuer the expected token issuer, or blank to use the default
+     * @return the configured JWT decoder
+     * @throws IllegalArgumentException if the client ID has an invalid format
+     */
     @Bean
     public JwtDecoder jwtDecoder(
             @Value("${WORKOS_CLIENT_ID:}") String clientId,

@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.YearMonth;
 
+/**
+ * Provides energy statistics for a property and date range.
+ */
 @RestController
 @RequestMapping("/api/energyStatisticReport")
 public class EnergyStatisticReportController {
@@ -19,6 +22,9 @@ public class EnergyStatisticReportController {
         this.energyStatisticReportService = energyStatisticReportService;
     }
 
+    /**
+     * Returns energy statistics for a property and date range.
+     */
     @GetMapping("/{propertyID}")
     public ResponseEntity<FrontendLinkingDTO.EnergyReport> getEnergyStatisticReport(
             @PathVariable String propertyID,

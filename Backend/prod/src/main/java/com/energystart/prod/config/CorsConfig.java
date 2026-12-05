@@ -11,9 +11,18 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 // The frontend and API run on different origins locally, so browsers require
 // explicit permission to send API requests and read their responses.
+/**
+ * Sets the allowed browser origin and headers for backend API requests.
+ */
 @Configuration
 public class CorsConfig {
 
+    /**
+     * Allows requests from the configured frontend origin to the API.
+     *
+     * @param frontendOrigin the frontend origin allowed to make API requests
+     * @return the CORS rules for API routes
+     */
     @Bean
     public CorsConfigurationSource corsConfigurationSource(
             @Value("${FRONTEND_ORIGIN:http://localhost:5173}") String frontendOrigin) {
