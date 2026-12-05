@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.UUID;
 import java.util.ArrayList;
 
+/**
+ * Manages MongoDB property persistence, user authorization, and property sharing.
+ */
 @Service
 public class PropertyService {
 
@@ -31,6 +34,15 @@ public class PropertyService {
     private final EnergyMeterReadingRepo energyMeterReadingRepo;
     private final WorkOsUserService workOsUserService;
 
+    /**
+     * Initializes the dependencies required for property management.
+     *
+     * @param propertyRepo property repository
+     * @param energyReportRepo energy report repository
+     * @param energyMeterRepo energy meter repository
+     * @param energyMeterReadingRepo meter reading repository
+     * @param workOsUserService service used to look up WorkOS users
+     */
     public PropertyService(
             PropertyRepo propertyRepo,
             EnergyReportRepo energyReportRepo,
@@ -45,7 +57,14 @@ public class PropertyService {
         this.workOsUserService = workOsUserService;
     }
 
-
+    /**
+     * Creates a property with a generated UUID and grants its creator access.
+     *
+     * @param request property information
+     * @param userId authenticated user identifier
+     * @return copy of the saved property
+     * @throws ResponseStatusException if the user identifier is missing or blank
+     */
     public Property addProperty(Property request, String userId) {
         requireUser(userId);
 
@@ -66,6 +85,13 @@ public class PropertyService {
         return copy(propertyRepo.save(property));
     }
 
+    /**
+     * Filters stored properties to those accessible to the specified user.
+     *
+     * @param userId authenticated user identifier
+     * @return list of copies of accessible properties
+     * @throws ResponseStatusException if the user identifier is missing or blank
+     */
     public List<Property> getAllProperties(String userId) {
         requireUser(userId);
 
@@ -77,10 +103,27 @@ public class PropertyService {
                 .toList();
     }
 
+    /**
+     * Retrieves an authorized property.
+     *
+     * @param id property identifier
+     * @param userId authenticated user identifier
+     * @return copy of the requested property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
+     */
     public Property getPropertyById(String id, String userId) {
         return copy(requireAccess(id, userId));
     }
 
+    /**
+     * Updates editable property fields while preserving its stored ID and permissions.
+     *
+     * @param id property identifier
+     * @param request updated property information
+     * @param userId authenticated user identifier
+     * @return copy of the saved property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
+     */
     public Property updateProperty(
             String id, Property request, String userId) {
 
@@ -99,6 +142,14 @@ public class PropertyService {
         return copy(propertyRepo.save(existing));
     }
 
+    /**
+     * Deletes the property and associated reports, meters, and meter readings.
+     *
+     * @param id property identifier
+     * @param userId authenticated user identifier
+     * @return copy of the deleted property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
+     */
     public Property deleteProperty(String id, String userId) {
         Property existing = requireAccess(id, userId);
 
@@ -117,7 +168,14 @@ public class PropertyService {
         return copy(existing);
     }
 
-
+    /**
+     * Looks up the property's authorized users in WorkOS.
+     *
+     * @param propertyId property identifier
+     * @param requestingUserId authenticated user identifier
+     * @return list of authorized user details
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
+     */
     public List<PropertyUserResponse> getPropertyUsers(
             String propertyId,
             String requestingUserId) {
@@ -146,7 +204,15 @@ public class PropertyService {
     }
 
 
-
+    /**
+     * Looks up a WorkOS user by email and persists their ID in the authorized user list.
+     *
+     * @param propertyId property identifier
+     * @param email email of the user receiving access
+     * @param requestingUserId authenticated user identifier
+     * @return information about the newly authorized user
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied or the user already has access (409)
+     */
     public PropertyUserResponse shareProperty(
             String propertyId,
             String email,
@@ -189,7 +255,14 @@ public class PropertyService {
     }
 
 
-    // Remove a user's access without leaving the property with zero users.
+    /**
+     * Revokes property access while retaining at least one authorized user.
+     *
+     * @param propertyId property identifier
+     * @param userIdToRemove identifier of the user losing access
+     * @param requestingUserId authenticated user identifier
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied or the target user is not assigned (404) or is the final user (409)
+     */
     public void removePropertyUser(
             String propertyId,
             String userIdToRemove,
@@ -226,7 +299,14 @@ public class PropertyService {
 
 
 
-    // Check both the property ID and authorized user in the repository query.
+    /**
+     * Finds a property by ID and authorized user ID.
+     *
+     * @param id property identifier
+     * @param userId authenticated user identifier
+     * @return matching property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
+     */
     private Property requireAccess(String id, String userId) {
         requireUser(userId);
 
@@ -247,7 +327,12 @@ public class PropertyService {
                 });
     }
 
-    // Require a nonempty authenticated user ID.
+    /**
+     * Requires a nonempty authenticated user identifier.
+     *
+     * @param userId authenticated user identifier
+     * @throws ResponseStatusException if the identifier is null or blank (401)
+     */
     private void requireUser(String userId) {
         if (userId == null || userId.isBlank()) {
             throw new ResponseStatusException(
@@ -256,7 +341,12 @@ public class PropertyService {
         }
     }
 
-    // Return a separate object rather than exposing the repository entity directly.
+    /**
+     * Creates a separate property object containing its identifying fields, address, notes, and permissions.
+     *
+     * @param original property to copy
+     * @return new property object
+     */
     private Property copy(Property original) {
         Property result = new Property(
                 original.getId(),

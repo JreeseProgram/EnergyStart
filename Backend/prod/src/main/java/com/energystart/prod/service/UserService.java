@@ -7,11 +7,19 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Manages user documents stored in MongoDB.
+ */
 @Service
 public class UserService {
 
     private final UserRepo userRepo;
 
+    /**
+     * Initializes the user service.
+     *
+     * @param userRepo repository used for user persistence
+     */
     public UserService(UserRepo userRepo) {
         this.userRepo = userRepo;
     }
@@ -22,9 +30,10 @@ public class UserService {
     // ============================================================
 
     /**
-     * Creates a new user.
+     * Saves a user document to MongoDB.
      *
-     * POST /api/users
+     * @param user user to save
+     * @return saved user
      */
     public User addUser(User user) {
         return userRepo.save(user);
@@ -36,9 +45,9 @@ public class UserService {
     // ============================================================
 
     /**
-     * Retrieves all users.
+     * Retrieves all user documents.
      *
-     * GET /api/users
+     * @return list of stored users
      */
     public List<User> getAllUsers() {
         return userRepo.findAll();
@@ -50,9 +59,10 @@ public class UserService {
     // ============================================================
 
     /**
-     * Retrieves a user by ID.
+     * Finds a user by ID.
      *
-     * GET /api/users/{id}
+     * @param id user identifier
+     * @return matching user or null if not found
      */
     public User getUserById(String id) {
         return userRepo.findById(id).orElse(null);
@@ -64,11 +74,12 @@ public class UserService {
     // ============================================================
 
     /**
-     * Updates an existing user.
+     * Updates username and email while preserving the existing ID and role.
      *
-     * PUT /api/users/{id}
+     * @param id user identifier
+     * @param updatedUser replacement user information
+     * @return saved user or null if not found
      */
-
     public User updateUser(String id, User updatedUser) {
 
         User existingUser = userRepo.findById(id).orElse(null);
@@ -92,11 +103,11 @@ public class UserService {
     // ============================================================
 
     /**
-     * Deletes an existing user.
+     * Deletes a user document.
      *
-     * DELETE /api/users/{id}
+     * @param id user identifier
+     * @return deleted user or null if not found
      */
-
     public User deleteUser(String id) {
 
         User existingUser = userRepo.findById(id).orElse(null);

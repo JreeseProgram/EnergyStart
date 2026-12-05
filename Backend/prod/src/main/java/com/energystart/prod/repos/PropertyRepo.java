@@ -7,12 +7,26 @@ import org.springframework.data.mongodb.repository.MongoRepository;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Provides MongoDB CRUD operations and queries for property access control.
+ */
 public interface PropertyRepo extends MongoRepository<Property, String> {
 
-    // Added to support retrieving only properties accessible to the logged-in user.
+    /**
+     * Finds properties accessible to the specified user.
+     *
+     * @param userId authorized user identifier
+     * @return matching properties
+     */
     List<Property> findByAuthorizedUserIdsContaining(String userId);
 
-    // Find a property only when the logged-in user has access.
+    /**
+     * Finds a property only if its authorized user list contains the specified user.
+     *
+     * @param propertyId property identifier
+     * @param userId authorized user identifier
+     * @return optional containing the matching property, or empty if no match exists
+     */
     Optional<Property> findByIdAndAuthorizedUserIdsContaining(
             String propertyId, String userId);
 }
