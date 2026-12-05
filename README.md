@@ -4,9 +4,10 @@ This application is aimed to replace Energy Star Portfolio Manager
 to give a better experience for Building managers.
 
 This follows the Energy Star spec as provided by their public 
-documentation. Scores should be roughly accurate as theirs, however
+documentation. Scores should be roughly accurate to theirs, however
 we may not obtain weather data the same way, and as such our CDD and HDD
-(_Cooling Degree Days/Heating Degree Days_) could be somewhat different
+(_Cooling Degree Days/Heating Degree Days_) could be somewhat different but 
+should not significantly deviate the score.
 
 ## Run frontend and backend with Docker
 
