@@ -1,37 +1,44 @@
 # Energy Start
 
 This application is aimed to replace Energy Star Portfolio Manager
-to give a better experience for Building managers for cities.
+to give a better experience for Building managers.
+
+This follows the Energy Star spec as provided by their public 
+documentation. Scores should be roughly accurate to theirs, however
+we may not obtain weather data the same way, and as such our CDD and HDD
+(_Cooling Degree Days/Heating Degree Days_) could be somewhat different but 
+should not significantly deviate the score.
 
 ## Run frontend and backend with Docker
 
-Install Docker Desktop and start it. From the repository root, create a local
-environment file:
+Install Docker Desktop and start it. From the repository root, create a .env file. 
+It must contain the following variables (_replace "TOKEN" with your WorkOS ID_):
+
+_If using your own domain, replace localhost and port with your domain_
+```bash
+VITE_APP_WORKOS_CLIENT_ID="TOKEN"
+VITE_APP_REDIRECT_URI=http://localhost:5173/app
+VITE_APP_API_URL=http://localhost:8080/api
+```
+Currently the app is designed around the 5173 port for frontend and 8080 port for 
+backend, changing these could create issues
+
+you should also build the `dockerfiles` located within the backend and frontend
+files for distribution/deployment.
+
+Then start both services with the following command within the directory that
+you have your `compose.yaml` and `.env`:
 
 ```bash
-cp .env.example .env
+docker compose up --build -d
 ```
 
-Edit `.env` and supply the **same development WorkOS client ID** used by the
-frontend, a backend-only WorkOS API key, and your team's MongoDB Atlas URI.
-Get these values from your team's development configuration; never commit `.env`
-or put the API key in a `VITE_APP_` variable. Atlas must allow your computer's
-network connection. The database is hosted in Atlas; Compose does not create
-or reset it. Use development/test data rather than a production database.
+In your WorkOS application settings, allow the redirect URL and CORS (Cross-origin
+resource sharing)
+`http://localhost:5173/app` or your own domain name used. 
 
-In the WorkOS application settings, allow the redirect URL
-`http://localhost:5173/app`. Then start both services:
-
-```bash
-docker compose up --build
-```
-
-Open the frontend at <http://localhost:5173> and the backend API at
-<http://localhost:8080/api>. The first build downloads Java and JavaScript
-dependencies and may take several minutes. After source changes, rerun
-`docker compose up --build` to rebuild the images. Stop with Ctrl+C, or run
-`docker compose down` from another terminal. View logs with
-`docker compose logs -f backend frontend`.
+You can open the frontend at <http://localhost:5173> and the backend API via
+<http://localhost:8080/api>. 
 
 The backend runs its normal authentication profile. Sign in through the
 frontend and test an endpoint with a WorkOS bearer token in Postman. For
@@ -40,16 +47,18 @@ user's ID. A request without a token should return 401. For property access,
 test with two accounts: the owner can read their property; a different user
 without access should receive 403. `GET /api/auth/me/profile` additionally
 needs the configured `WORKOS_API_KEY` to retrieve profile data from WorkOS.
-Do not share screenshots containing tokens, API keys, or database credentials.
-
-The frontend's portfolio screens currently use mock services; running both
-containers does not automatically wire those screens to the backend. The
-frontend's shared API client can be checked from the browser console while
-signed in using the smoke test in [Frontend/README.md](Frontend/README.md).
 
 If login or requests fail, check that both sides use the same WorkOS client ID,
 the redirect URL is allowed, Atlas accepts the connection, and ports 5173 and
 8080 are free. `WORKOS_ISSUER` is optional unless your team's issuer differs
 from the backend default. Do not enable the `local-test` profile for WorkOS
 authentication checks.
+
+# API's and Auxiliary Projects that are used:
+
+Open-Meteo:
+https://open-meteo.com/
+
+Zippopotamus:
+https://zippopotam.us/
 
