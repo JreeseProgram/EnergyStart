@@ -9,7 +9,7 @@ services:
       WORKOS_ISSUER: ${WORKOS_ISSUER:-}
       FRONTEND_ORIGIN: http://localhost:5173
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8080:8080"
 
   frontend:
     image:
@@ -19,6 +19,6 @@ services:
       VITE_APP_REDIRECT_URI: http://localhost:5173/app
       VITE_APP_API_URL: http://localhost:8080/api
     ports:
-      - "127.0.0.1:5173:5173"
+      - "5173:5173"
     depends_on:
       - backend
