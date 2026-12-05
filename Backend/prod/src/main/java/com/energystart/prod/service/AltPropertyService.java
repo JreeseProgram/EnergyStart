@@ -89,7 +89,11 @@ public class AltPropertyService {
 
         int energyScore = 0;
         long months = ChronoUnit.MONTHS.between(startDate, endDate) + 1; //+1 makes it inclusive
-        if (months == 12 && !largestType.equals("None")) {
+        if (months == 12
+                && !largestType.equals("None")
+                && !energyReports.isEmpty()
+                && !energyMeters.isEmpty()
+                && energyMeterReadings.size() >= 12) {
             Integer[] cddhdd = EnergyReport.retrieveCDDHDD(dbProperty.getZipcode(),startDate.atDay(1),endDate.atEndOfMonth());
             energyScore = dbProperty.calculateEnergyScore(
                     energyReportRepo,

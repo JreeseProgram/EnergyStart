@@ -126,7 +126,10 @@ public class EnergyStatisticReportService {
                 );
             }
         }
-        if (months == 12 && disqualifiers.isEmpty()) {
+        if (months == 12
+                && disqualifiers.isEmpty()
+                && !energyMeters.isEmpty()
+                && meterReadings.size() >= 12) {
             Integer[] cddhdd = EnergyReport.retrieveCDDHDD(
                     property.getZipcode(),
                     startDate.atDay(1),
@@ -145,7 +148,7 @@ public class EnergyStatisticReportService {
         else if(months < 12){
             disqualifiers.add("Query was for less than 12 months; Energy star score requires Exactly 12 months of data");
         }
-        else{
+        else if (months > 12){
             disqualifiers.add("Query was for more than 12 months; Energy star score requires Exactly 12 months of data");
         }
 
