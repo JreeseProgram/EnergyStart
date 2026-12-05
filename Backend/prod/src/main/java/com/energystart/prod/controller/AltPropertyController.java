@@ -12,6 +12,9 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.YearMonth;
 
+/**
+ * Provides property data for the frontend.
+ */
 @RestController
 @RequestMapping("/api/propertyDTO")
 public class AltPropertyController {
@@ -19,6 +22,9 @@ public class AltPropertyController {
 
     public AltPropertyController(AltPropertyService altPropertyService) {this.altPropertyService = altPropertyService;}
 
+    /**
+     * Returns a property with its data for the requested date range.
+     */
     @GetMapping("/{propertyId}")
     public ResponseEntity<FrontendLinkingDTO.Property> getProperty(
             @PathVariable String propertyId,

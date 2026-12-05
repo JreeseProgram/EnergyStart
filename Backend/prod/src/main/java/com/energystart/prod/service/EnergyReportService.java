@@ -8,6 +8,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Validates and stores energy reports.
+ */
 @Service
 public class EnergyReportService {
 
@@ -40,6 +43,9 @@ public class EnergyReportService {
 
     // UPDATE - Replace an existing energy report
 
+    /**
+     * Replaces an existing report without changing its report type.
+     */
     public Optional<EnergyReport> updateReport(
             String id, EnergyReport report) {
 

@@ -19,6 +19,9 @@ package com.energystart.prod.model;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
+/**
+ * Stores yearly energy metrics for a building.
+ */
 @Document
 public class BuildingMetrics {
 

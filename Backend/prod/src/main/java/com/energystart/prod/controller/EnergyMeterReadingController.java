@@ -19,6 +19,9 @@ import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
+/**
+ * Handles energy readings for meters the signed-in user can access.
+ */
 @RestController
 @RequestMapping("/api/energy-meter-readings")
 public class EnergyMeterReadingController {
@@ -38,6 +41,9 @@ public class EnergyMeterReadingController {
     }
 
     // CREATE - Add a reading to a meter
+    /**
+     * Adds a reading after checking the signed-in user's access to its meter.
+     */
     @PostMapping("/meter/{meterId}")
     public ResponseEntity<EnergyMeterReadingFieldsDTO> createReading(
             @PathVariable String meterId,
@@ -58,6 +64,9 @@ public class EnergyMeterReadingController {
     }
 
     // READ - All readings belonging to a meter
+    /**
+     * Returns the readings for a meter the signed-in user can access.
+     */
     @GetMapping("/meter/{meterId}")
     public List<EnergyMeterReadingFieldsDTO> getReadingsByMeter(
             @PathVariable String meterId,
@@ -72,6 +81,9 @@ public class EnergyMeterReadingController {
     }
 
     // READ - One reading by ID
+    /**
+     * Returns a reading after checking access to its meter.
+     */
     @GetMapping("/{id}")
     public EnergyMeterReadingFieldsDTO getReadingById(
             @PathVariable String id,
@@ -81,6 +93,9 @@ public class EnergyMeterReadingController {
     }
 
     // UPDATE - Update a reading
+    /**
+     * Updates a reading after checking access and validating its fields.
+     */
     @PutMapping("/{id}")
     public EnergyMeterReadingFieldsDTO updateReading(
             @PathVariable String id,
@@ -99,6 +114,9 @@ public class EnergyMeterReadingController {
     }
 
     // DELETE - Delete a reading
+    /**
+     * Deletes a reading after checking access to its meter.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReading(
             @PathVariable String id,

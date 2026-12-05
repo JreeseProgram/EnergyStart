@@ -14,6 +14,9 @@ import org.springframework.data.mongodb.core.mapping.Document;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Stores property details and the WorkOS users allowed to access them.
+ */
 @Document(collection = "properties")
 public class Property {
 

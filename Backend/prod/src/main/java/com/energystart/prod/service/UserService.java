@@ -7,6 +7,9 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+/**
+ * Creates, retrieves, updates, and deletes user records.
+ */
 @Service
 public class UserService {
 
