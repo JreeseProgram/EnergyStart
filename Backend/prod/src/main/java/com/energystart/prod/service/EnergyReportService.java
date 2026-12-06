@@ -15,22 +15,37 @@ import java.util.Optional;
 public class EnergyReportService {
 
     private final EnergyReportRepo energyReportRepo;
+    private final EnergyMeterReadingService energyMeterReadingService;
+
 
     /**
-     * Initializes the report service.
+     * Initializes the energy report service with its
+     * required repository and meter reading service.
      *
-     * @param energyReportRepo repository used for report persistence
+     * @param energyReportRepo repository used to manage
+     *                         energy reports
+     * @param energyMeterReadingService service used to
+     *                                  recalculate EUI
      */
-    public EnergyReportService(EnergyReportRepo energyReportRepo) {
+    public EnergyReportService(
+            EnergyReportRepo energyReportRepo,
+            EnergyMeterReadingService energyMeterReadingService) {
+
         this.energyReportRepo = energyReportRepo;
+        this.energyMeterReadingService = energyMeterReadingService;
     }
 
+
+
     /**
-     * Validates a report, clears its ID, and saves it as a new document.
+     * Creates a new energy report and recalculates
+     * the EUI values of all readings associated with
+     * its property.
      *
-     * @param report report to create
-     * @return saved report
-     * @throws IllegalArgumentException if report data is invalid
+     * @param report energy report to be created
+     * @return saved energy report
+     * @throws IllegalArgumentException if the report
+     *                                  contains invalid data
      */
     public EnergyReport createReport(EnergyReport report) {
 
@@ -38,8 +53,14 @@ public class EnergyReportService {
 
         report.setID(null);
 
-        return energyReportRepo.save(report);
+        EnergyReport createdReport = energyReportRepo.save(report);
+
+        energyMeterReadingService.recalculatePropertyEUI(
+                createdReport.getRelatedPropertyID());
+
+        return createdReport;
     }
+
 
     /**
      * Retrieves all stored reports without applying user authorization.
@@ -61,13 +82,17 @@ public class EnergyReportService {
     }
 
 
+
     /**
-     * Replaces a report while preserving its ID and concrete report type.
+     * Updates an existing energy report and recalculates
+     * the EUI values of its associated property.
      *
-     * @param id report identifier
-     * @param report replacement report
-     * @return optional containing the saved report, or empty if not found
-     * @throws IllegalArgumentException if the report type changes or report data is invalid
+     * @param id identifier of the report being updated
+     * @param report updated energy report information
+     * @return optional containing the updated report,
+     *         or empty if the report does not exist
+     * @throws IllegalArgumentException if the report
+     *         type changes or the report is invalid
      */
     public Optional<EnergyReport> updateReport(
             String id, EnergyReport report) {
@@ -89,30 +114,60 @@ public class EnergyReportService {
         // Validate the replacement report
         validateReport(report);
 
+        // Store the original property ID
+        String originalPropertyId =
+                existingReport.get().getRelatedPropertyID();
+
         // Preserve the existing MongoDB document ID
         report.setID(id);
 
         EnergyReport updatedReport = energyReportRepo.save(report);
 
+        // Recalculate the original property's EUI
+        energyMeterReadingService.recalculatePropertyEUI(
+                originalPropertyId);
+
+        // Recalculate the new property if the association changed
+        if (!originalPropertyId.equals(
+                updatedReport.getRelatedPropertyID())) {
+
+            energyMeterReadingService.recalculatePropertyEUI(
+                    updatedReport.getRelatedPropertyID());
+        }
+
         return Optional.of(updatedReport);
     }
 
 
+
+
     /**
-     * Deletes a report if it exists.
+     * Deletes an energy report and recalculates the EUI
+     * values of its associated property.
      *
-     * @param id report identifier
-     * @return true if deleted, otherwise false
+     * @param id identifier of the report being deleted
+     * @return true if the report was deleted,
+     *         or false if it does not exist
      */
     public boolean deleteReport(String id) {
 
-        if (!energyReportRepo.existsById(id)) {
+        Optional<EnergyReport> existingReport =
+                energyReportRepo.findById(id);
+
+        if (existingReport.isEmpty()) {
             return false;
         }
 
+        String propertyId =
+                existingReport.get().getRelatedPropertyID();
+
         energyReportRepo.deleteById(id);
+
+        energyMeterReadingService.recalculatePropertyEUI(propertyId);
+
         return true;
     }
+
 
     /**
      * Validates the property ID, positive floor area, nonnegative parking size, and construction year from 1800 through the current year.

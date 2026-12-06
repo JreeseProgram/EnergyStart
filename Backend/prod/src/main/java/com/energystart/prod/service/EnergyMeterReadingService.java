@@ -111,4 +111,34 @@ public class EnergyMeterReadingService {
         readingRepo.deleteById(id);
         return true;
     }
+
+
+    /**
+     * Recalculates the Site EUI and Source EUI values
+     * for all energy meter readings associated with
+     * the specified property.
+     *
+     * @param propertyId identifier of the property
+     *                   requiring EUI recalculation
+     */
+    public void recalculatePropertyEUI(String propertyId) {
+
+        List<EnergyMeter> meters =
+                meterRepo.findAllByAssociatedPropertyID(propertyId);
+
+        for (EnergyMeter meter : meters) {
+
+            List<EnergyMeterReading> readings =
+                    readingRepo.findAllByAssociatedMeterID(meter.getID());
+
+            for (EnergyMeterReading reading : readings) {
+
+                reading.calcEUI(reportRepo, meterRepo);
+            }
+
+            readingRepo.saveAll(readings);
+        }
+    }
+
+
 }
