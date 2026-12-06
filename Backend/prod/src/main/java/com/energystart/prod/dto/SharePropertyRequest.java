@@ -1,7 +1,9 @@
 package com.energystart.prod.dto;
 
 /**
- * Carries the email address used to share a property.
+ * Represents a request to grant property access by email.
+ *
+ * @param email email address of the user receiving access
  */
 public record SharePropertyRequest(
         String email

@@ -9,19 +9,29 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Validates and stores energy reports.
+ * Manages energy report persistence and validates report data before creation or replacement.
  */
 @Service
 public class EnergyReportService {
 
     private final EnergyReportRepo energyReportRepo;
 
-    // Constructor dependency injection
+    /**
+     * Initializes the report service.
+     *
+     * @param energyReportRepo repository used for report persistence
+     */
     public EnergyReportService(EnergyReportRepo energyReportRepo) {
         this.energyReportRepo = energyReportRepo;
     }
 
-    // CREATE - Save a new energy report
+    /**
+     * Validates a report, clears its ID, and saves it as a new document.
+     *
+     * @param report report to create
+     * @return saved report
+     * @throws IllegalArgumentException if report data is invalid
+     */
     public EnergyReport createReport(EnergyReport report) {
 
         validateReport(report);
@@ -31,20 +41,33 @@ public class EnergyReportService {
         return energyReportRepo.save(report);
     }
 
-    // READ - Retrieve all energy reports
+    /**
+     * Retrieves all stored reports without applying user authorization.
+     *
+     * @return list of reports
+     */
     public List<EnergyReport> getAllReports() {
         return energyReportRepo.findAll();
     }
 
-    // READ - Retrieve an energy report by ID
+    /**
+     * Finds a report by its document ID.
+     *
+     * @param id report identifier
+     * @return optional containing the report, or empty if not found
+     */
     public Optional<EnergyReport> getReportById(String id) {
         return energyReportRepo.findById(id);
     }
 
-    // UPDATE - Replace an existing energy report
 
     /**
-     * Replaces an existing report without changing its report type.
+     * Replaces a report while preserving its ID and concrete report type.
+     *
+     * @param id report identifier
+     * @param report replacement report
+     * @return optional containing the saved report, or empty if not found
+     * @throws IllegalArgumentException if the report type changes or report data is invalid
      */
     public Optional<EnergyReport> updateReport(
             String id, EnergyReport report) {
@@ -75,7 +98,12 @@ public class EnergyReportService {
     }
 
 
-    // DELETE - Remove an energy report
+    /**
+     * Deletes a report if it exists.
+     *
+     * @param id report identifier
+     * @return true if deleted, otherwise false
+     */
     public boolean deleteReport(String id) {
 
         if (!energyReportRepo.existsById(id)) {
@@ -86,7 +114,12 @@ public class EnergyReportService {
         return true;
     }
 
-
+    /**
+     * Validates the property ID, positive floor area, nonnegative parking size, and construction year from 1800 through the current year.
+     *
+     * @param report report to validate
+     * @throws IllegalArgumentException if the report is null or any required value is invalid
+     */
     private void validateReport(EnergyReport report) {
 
         if (report == null) {

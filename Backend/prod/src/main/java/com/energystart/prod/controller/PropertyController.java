@@ -14,22 +14,29 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 import java.util.Map;
-
 /**
- * Handles properties and user access to them.
+ * Provides REST endpoints for property management and sharing with authorized users.
  */
 @RestController
 @RequestMapping("/api/properties")
 public class PropertyController {
 
     private final PropertyService propertyService;
-
+    /**
+     * Initializes the property controller.
+     *
+     * @param propertyService service used to manage properties
+     */
     public PropertyController(PropertyService propertyService) {
         this.propertyService = propertyService;
     }
-
     /**
-     * Creates a property and grants the signed-in user access.
+     * Creates a property for the authenticated user.
+     *
+     * @param property property information
+     * @param jwt authenticated user token
+     * @return created property
+     * @throws ResponseStatusException if authentication is missing
      */
     @PostMapping
     public Property createProperty(
@@ -38,9 +45,14 @@ public class PropertyController {
         return propertyService.addProperty(property, requireUserId(jwt));
     }
 
-
     /**
-     * Grants another WorkOS user access to a property.
+     * Grants a user access to a property using their email address.
+     *
+     * @param id property identifier
+     * @param request email of the user receiving access
+     * @param jwt authenticated user token
+     * @return HTTP 201 response containing the added user
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied or the user already has access
      */
     @PostMapping("/{id}/users")
     public ResponseEntity<PropertyUserResponse> shareProperty(
@@ -61,9 +73,14 @@ public class PropertyController {
     }
 
 
-    // DELETE - Remove a user's access to a property
     /**
-     * Removes a user's access to a property.
+     * Removes a user from a property without removing its final authorized user.
+     *
+     * @param id property identifier
+     * @param userId identifier of the user to remove
+     * @param jwt authenticated user token
+     * @return HTTP 204 response
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied or removal is not permitted
      */
     @DeleteMapping("/{id}/users/{userId}")
     public ResponseEntity<Void> removePropertyUser(
@@ -82,9 +99,12 @@ public class PropertyController {
 
 
 
-
     /**
-     * Returns properties accessible to the signed-in user.
+     * Retrieves properties accessible to the authenticated user.
+     *
+     * @param jwt authenticated user token
+     * @return list of accessible properties
+     * @throws ResponseStatusException if authentication is missing
      */
     @GetMapping
     public List<Property> getAllProperties(
@@ -93,7 +113,12 @@ public class PropertyController {
     }
 
     /**
-     * Returns a property after checking the signed-in user's access.
+     * Retrieves a property after verifying user access.
+     *
+     * @param id property identifier
+     * @param jwt authenticated user token
+     * @return requested property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
      */
     @GetMapping("/{id}")
     public Property getPropertyById(
@@ -102,9 +127,13 @@ public class PropertyController {
         return propertyService.getPropertyById(id, requireUserId(jwt));
     }
 
-
     /**
-     * Lists the users who can access a property.
+     * Retrieves information about users authorized to access a property.
+     *
+     * @param id property identifier
+     * @param jwt authenticated user token
+     * @return list of authorized users
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
      */
     @GetMapping("/{id}/users")
     public List<PropertyUserResponse> getPropertyUsers(
@@ -118,9 +147,14 @@ public class PropertyController {
     }
 
 
-
     /**
-     * Updates a property without replacing its ID or user permissions.
+     * Updates property information while preserving its identifier and permissions.
+     *
+     * @param id property identifier
+     * @param property replacement property information
+     * @param jwt authenticated user token
+     * @return updated property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
      */
     @PutMapping("/{id}")
     public Property updateProperty(
@@ -137,6 +171,11 @@ public class PropertyController {
 
     /**
      * Deletes a property and its associated energy data.
+     *
+     * @param id property identifier
+     * @param jwt authenticated user token
+     * @return deleted property
+     * @throws ResponseStatusException if authentication is missing, the property is not found, or access is denied
      */
     @DeleteMapping("/{id}")
     public Property deleteProperty(
@@ -145,6 +184,13 @@ public class PropertyController {
         return propertyService.deleteProperty(id, requireUserId(jwt));
     }
 
+    /**
+     * Extracts the authenticated user identifier from the JWT.
+     *
+     * @param jwt authenticated user token
+     * @return JWT subject
+     * @throws ResponseStatusException if the token or subject is missing or blank
+     */
     private String requireUserId(Jwt jwt) {
         if (jwt == null
                 || jwt.getSubject() == null
@@ -157,7 +203,13 @@ public class PropertyController {
         return jwt.getSubject();
     }
 
-    // Return a JSON message when property access is denied.
+    /**
+     * Converts forbidden access errors into a JSON response.
+     *
+     * @param exception exception raised during request processing
+     * @return HTTP 403 response containing the status and message
+     * @throws ResponseStatusException if the exception has a status other than 403
+     */
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<Map<String, Object>> handlePropertyAccessError(
             ResponseStatusException exception) {

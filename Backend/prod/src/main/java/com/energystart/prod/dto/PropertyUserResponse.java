@@ -1,7 +1,12 @@
 package com.energystart.prod.dto;
 
 /**
- * Carries information about a user assigned to a property.
+ * Represents an authorized property user.
+ *
+ * @param userId WorkOS user identifier
+ * @param email user email address
+ * @param firstName user first name
+ * @param lastName user last name
  */
 public record PropertyUserResponse(
         String userId,

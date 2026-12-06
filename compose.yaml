@@ -1,7 +1,7 @@
 services:
   backend:
     image:
-      jreese17/energy-start-backend:latest
+      USERNAME/energy-start-backend:latest
     environment:
       MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI in .env}
       WORKOS_CLIENT_ID: ${WORKOS_CLIENT_ID:?Set WORKOS_CLIENT_ID in .env}
@@ -9,16 +9,16 @@ services:
       WORKOS_ISSUER: ${WORKOS_ISSUER:-}
       FRONTEND_ORIGIN: http://localhost:5173
     ports:
-      - "127.0.0.1:8080:8080"
+      - "8080:8080"
 
   frontend:
     image:
-      jreese17/energy-start-frontend:latest
+      USERNAME/energy-start-frontend:latest
     environment:
       VITE_APP_WORKOS_CLIENT_ID: ${WORKOS_CLIENT_ID:?Set WORKOS_CLIENT_ID in .env}
       VITE_APP_REDIRECT_URI: http://localhost:5173/app
       VITE_APP_API_URL: http://localhost:8080/api
     ports:
-      - "127.0.0.1:5173:5173"
+      - "5173:5173"
     depends_on:
       - backend

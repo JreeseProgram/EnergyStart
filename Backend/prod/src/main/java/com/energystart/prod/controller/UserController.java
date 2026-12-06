@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import java.util.List;
 
 /**
- * Handles requests to create, read, update, and delete users.
+ * Provides REST endpoints for creating, retrieving, updating, and deleting user documents.
  */
 @RestController
 @RequestMapping("/api/users")
@@ -16,6 +16,11 @@ public class UserController {
 
     private final UserService userService;
 
+    /**
+     * Initializes the user controller.
+     *
+     * @param userService service used to manage users
+     */
     public UserController(UserService userService) {
         this.userService = userService;
     }
@@ -26,11 +31,11 @@ public class UserController {
     // ============================================================
 
     /**
-     * POST /api/users
+     * Creates a user document.
      *
-     * Creates a new user.
+     * @param user user information
+     * @return HTTP 201 response containing the saved user
      */
-
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody User user) {
 
@@ -46,9 +51,9 @@ public class UserController {
     // ============================================================
 
     /**
-     * GET /api/users
+     * Retrieves all stored users.
      *
-     * Retrieves all users.
+     * @return list of users
      */
     @GetMapping
     public List<User> getAllUsers() {
@@ -62,11 +67,11 @@ public class UserController {
     // ============================================================
 
     /**
-     * GET /api/users/{id}
+     * Retrieves a user by ID.
      *
-     * Retrieves a single user by ID.
+     * @param id user identifier
+     * @return HTTP 200 with the user or HTTP 404 if not found
      */
-
     @GetMapping("/{id}")
     public ResponseEntity<User> getUserById(@PathVariable String id) {
 
@@ -86,11 +91,12 @@ public class UserController {
     // ============================================================
 
     /**
-     * PUT /api/users/{id}
+     * Updates the username and email of an existing user.
      *
-     * Updates an existing user.
+     * @param id user identifier
+     * @param user updated user information
+     * @return HTTP 200 with the updated user or HTTP 404 if not found
      */
-
     @PutMapping("/{id}")
     public ResponseEntity<User> updateUser(
             @PathVariable String id,
@@ -112,11 +118,11 @@ public class UserController {
     // ============================================================
 
     /**
-     * DELETE /api/users/{id}
+     * Deletes an existing user document.
      *
-     * Deletes an existing user.
+     * @param id user identifier
+     * @return HTTP 200 with the deleted user or HTTP 404 if not found
      */
-
     @DeleteMapping("/{id}")
     public ResponseEntity<User> deleteUser(@PathVariable String id) {
 
