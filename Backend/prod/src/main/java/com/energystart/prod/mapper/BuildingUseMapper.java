@@ -70,6 +70,9 @@ import com.energystart.prod.energy.EnergyReport;
 
 import org.springframework.stereotype.Component;
 
+/**
+ * Converts building-use requests to energy reports and back.
+ */
 @Component
 public class BuildingUseMapper {
 

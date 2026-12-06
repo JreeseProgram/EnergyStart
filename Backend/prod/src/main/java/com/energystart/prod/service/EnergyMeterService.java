@@ -9,6 +9,9 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Validates and stores energy meters.
+ */
 @Service
 public class EnergyMeterService {
 
@@ -60,6 +63,9 @@ public class EnergyMeterService {
     }
 
     // DELETE - Remove an energy meter
+    /**
+     * Deletes a meter and its readings if the meter exists.
+     */
     public boolean deleteMeter(String id) {
 
         if (!energyMeterRepo.existsById(id)) {

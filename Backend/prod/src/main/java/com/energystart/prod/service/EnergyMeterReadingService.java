@@ -15,6 +15,9 @@ import org.springframework.dao.DuplicateKeyException;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Saves and retrieves energy meter readings.
+ */
 @Service
 public class EnergyMeterReadingService {
 
@@ -32,6 +35,9 @@ public class EnergyMeterReadingService {
     }
 
     // CREATE
+    /**
+     * Calculates energy values and saves a new meter reading.
+     */
     public EnergyMeterReading createReading(EnergyMeterReading reading) {
 
         if (readingRepo.existsByAssociatedMeterIDAndDate(

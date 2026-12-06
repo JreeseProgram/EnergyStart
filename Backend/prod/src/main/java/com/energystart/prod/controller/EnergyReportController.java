@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * Handles energy reports and building-use requests.
+ */
 @RestController
 @RequestMapping("/api/energy-reports")
 public class EnergyReportController {
@@ -40,6 +43,9 @@ public class EnergyReportController {
     }
 
     // CREATE - Save a new energy report
+    /**
+     * Creates an energy report for a property the signed-in user can access.
+     */
     @PostMapping
     public ResponseEntity<EnergyReport> createReport(
             @RequestBody EnergyReport report,
@@ -122,6 +128,9 @@ public class EnergyReportController {
 
 
     // READ - Retrieve all energy reports
+    /**
+     * Returns reports for properties the signed-in user can access.
+     */
     @GetMapping
     public ResponseEntity<List<EnergyReport>> getAllReports(
             @AuthenticationPrincipal Jwt jwt) {
@@ -136,6 +145,9 @@ public class EnergyReportController {
     }
 
     // READ - Retrieve an energy report by ID
+    /**
+     * Returns a report after checking access to its property.
+     */
     @GetMapping("/{id}")
     public ResponseEntity<EnergyReport> getReportById(
             @PathVariable String id,
@@ -156,6 +168,9 @@ public class EnergyReportController {
 
 
     // UPDATE - Replace an existing energy report
+    /**
+     * Updates a report after checking access to both properties.
+     */
     @PutMapping("/{id}")
     public ResponseEntity<EnergyReport> updateReport(
             @PathVariable String id,
@@ -172,6 +187,9 @@ public class EnergyReportController {
     }
 
     // DELETE - Remove an energy report
+    /**
+     * Deletes a report after checking access to its property.
+     */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteReport(
             @PathVariable String id,

@@ -15,6 +15,9 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import java.time.YearMonth;
 import java.util.List;
 
+/**
+ * Handles requests to create, read, update, and delete energy meters.
+ */
 @RestController
 @RequestMapping("/api/energy-meters")
 public class EnergyMeterController {
@@ -76,6 +79,9 @@ public class EnergyMeterController {
 
 
     // READ - Retrieve all energy meters as frontend DTOs
+    /**
+     * Returns meters for a property, optionally limited to a date range.
+     */
     @GetMapping("/dto/asList/{propertyId}")
     public ResponseEntity<List<EnergyMeterDTO>> getAllMeterDTOs(
             @PathVariable String propertyId,
