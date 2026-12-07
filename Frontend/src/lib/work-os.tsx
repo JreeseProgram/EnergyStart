@@ -39,6 +39,7 @@ function ApiAuthentication({ children }: { children: ReactNode }) {
 export default function WorkOsProvider({ children }: { children: ReactNode }) {
   return (
     <AuthKitProvider
+      devMode={true}
       clientId={env.WORKOS_CLIENT_ID}
       redirectUri={env.REDIRECT_URI}
     >
