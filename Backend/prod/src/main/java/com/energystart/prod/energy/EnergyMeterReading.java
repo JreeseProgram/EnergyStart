@@ -125,6 +125,14 @@ public class EnergyMeterReading {
             sqrFootage += report.getGrossFloorArea();
         }
 
+        if (sqrFootage <= 0) {
+
+            setSiteEUI(0);
+            setSourceEUI(0);
+
+            return;
+        }
+
         //Calc site EUI
         setSiteEUI((this.meterKBtu/sqrFootage));
         //Calc Source EUI
